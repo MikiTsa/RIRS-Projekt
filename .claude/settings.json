@@ -1,0 +1,54 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run lint *)",
+      "Bash(npm run typecheck *)",
+      "Bash(npm test *)",
+      "Bash(npx vitest run *)",
+      "Bash(npm run build *)"
+    ],
+    "ask": [
+      "Edit(/.github/workflows/**)",
+      "Edit(/backend/prisma/migrations/**)",
+      "Edit(/backend/prisma/schema.prisma)",
+      "Edit(/backend/Dockerfile)",
+      "Edit(/**/.env.example)",
+      "Edit(/.mcp.json)",
+      "Edit(/.claude/**)",
+      "Bash(npm install *)",
+      "Bash(npm run db:migrate *)",
+      "Bash(npm run db:seed *)",
+      "Bash(npx prisma *)",
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Edit(**/.env)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(~/.ssh/**)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(rm -r -f *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git reset --hard *)",
+      "Bash(npx prisma migrate reset *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-changed.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -33,3 +33,6 @@ Thumbs.db
 *.tmp
 *.swp
 .cache/
+
+# Osebne nastavitve agenta
+.claude/settings.local.json
