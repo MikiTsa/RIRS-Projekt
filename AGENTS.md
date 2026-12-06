@@ -95,6 +95,15 @@ Repeatable procedures in `.claude/skills/<name>/SKILL.md`; follow the matching o
 
 In `frontend` and `backend` run `npm run lint -- --deny-warnings`, `npm run typecheck` and `npm test`. All must pass. If a test fails, fix the code, not the test (change a test only if it is wrong and the user confirms). Report the results to the user.
 
+## Sensors and safety limits (Claude Code, `.claude/settings.json`)
+
+- Hook: after every `Edit`/`Write` of a `.ts/.tsx/.js` file in `frontend/` or `backend/`, `.claude/hooks/lint-changed.mjs` runs `oxlint --deny-warnings` on that file; findings come back to the agent, fix them before continuing.
+- Allowed without a prompt: `npm run lint`, `npm run typecheck`, `npm test`, `npx vitest run`, `npm run build`.
+- Always asks the user: edits of workflows, migrations, `schema.prisma`, `Dockerfile`, `.env.example`, `.mcp.json`, `.claude/`; `npm install`, `npm run db:*`, `npx prisma`, `git push`.
+- Denied: reading or editing `.env`, reading private keys (`*.pem`, `*.key`, `~/.ssh`); `rm -rf`, `git push --force`/`-f`, `git reset --hard`, `prisma migrate reset`.
+- Do not try to get around a denied action (other commands, scripts); ask the user instead. Force pushes to `main` are also blocked by GitHub branch protection.
+- Personal overrides go to `.claude/settings.local.json` (not committed).
+
 ## Do not change without the user's explicit confirmation
 
 - `backend/prisma/migrations/` (never edit existing migrations) and `backend/prisma/schema.prisma`
