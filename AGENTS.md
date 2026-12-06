@@ -85,6 +85,12 @@ Git
 - Work on a separate branch, merge into `main` only through a pull request (protected branch: lint, build, test must be green).
 - One-line commit: `type(scope): description` (feat, fix, chore, docs, refactor, test, style, perf), lowercase, imperative, at most 10 words, no body.
 
+## Skills
+
+Repeatable procedures in `.claude/skills/<name>/SKILL.md`; follow the matching one:
+- `add-api-endpoint` – new backend endpoint in `app.ts` + frontend wiring through `apiRequest` and DataProvider.
+- `write-tests` – backend (supertest, Prisma mock) and frontend (Testing Library) tests by our conventions.
+
 ## Before handing in a change
 
 In `frontend` and `backend` run `npm run lint -- --deny-warnings`, `npm run typecheck` and `npm test`. All must pass. If a test fails, fix the code, not the test (change a test only if it is wrong and the user confirms). Report the results to the user.
