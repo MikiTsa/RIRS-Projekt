@@ -95,6 +95,11 @@ Repeatable procedures in `.claude/skills/<name>/SKILL.md`; follow the matching o
 
 In `frontend` and `backend` run `npm run lint -- --deny-warnings`, `npm run typecheck` and `npm test`. All must pass. If a test fails, fix the code, not the test (change a test only if it is wrong and the user confirms). Report the results to the user.
 
+## MCP servers (`.mcp.json`)
+
+- `github` – remote GitHub MCP server (toolsets `repos`, `pull_requests`) for `MikiTsa/RIRS-Projekt`: open and read pull requests, read files, branches and commits. Open PRs into `MikiTsa/RIRS-Projekt` `main`, never into the upstream `Sarschi03/RIRS-Projekt`.
+- Auth: the token is read from the environment variable `GITHUB_PAT` (fine-grained token, only this repository); never write a token into `.mcp.json` or any file. Check the connection with `/mcp`.
+
 ## Sensors and safety limits (Claude Code, `.claude/settings.json`)
 
 - Hook: after every `Edit`/`Write` of a `.ts/.tsx/.js` file in `frontend/` or `backend/`, `.claude/hooks/lint-changed.mjs` runs `oxlint --deny-warnings` on that file; findings come back to the agent, fix them before continuing.
