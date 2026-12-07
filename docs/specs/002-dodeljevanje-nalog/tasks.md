@@ -31,15 +31,15 @@ Commit: `feat(backend): add endpoint for project managers to create tasks`
 
 Commit: `feat(frontend): add task creation to data provider`
 
-- [ ] **T3.1 – Tipa.** `Project.memberIds: string[]`; nov tip `NewTask` (`projectId`, `title`, `description`, `instructions`, `deadline`, `assigneeId`, `priority`, `status`).
+- [x] **T3.1 – Tipa.** `Project.memberIds: string[]`; nov tip `NewTask` (`projectId`, `title`, `description`, `instructions`, `deadline`, `assigneeId`, `priority`, `status`).
   - Datoteke: `frontend/src/types/ui.ts`
   - SK: SK4
   - Preverjanje: `npm run typecheck` v `frontend`.
-- [ ] **T3.2 – Tip konteksta.** `createTask: (task: NewTask) => Promise<void>`.
+- [x] **T3.2 – Tip konteksta.** `createTask: (task: NewTask) => Promise<void>`.
   - Datoteke: `frontend/src/context/DataContext.ts`
   - SK: SK1, SK8
   - Preverjanje: `npm run typecheck` (javi manjkajočo implementacijo do T3.3).
-- [ ] **T3.3 – Implementacija v `DataProvider`.** Preslikava `priorityValue` (oznaka → enum) poleg `statusValue`; `apiRequest<Task>("/tasks", { method: "POST", body })` s številskima `projectId` in `assignedToId` ter enumoma; po uspehu vrnjena naloga na konec `data.tasks`; ob napaki brez `refresh()`, napaka gre naprej.
+- [x] **T3.3 – Implementacija v `DataProvider`.** Preslikava `priorityValue` (oznaka → enum) poleg `statusValue`; `apiRequest<Task>("/tasks", { method: "POST", body })` s številskima `projectId` in `assignedToId` ter enumoma; po uspehu vrnjena naloga na konec `data.tasks`; ob napaki brez `refresh()`, napaka gre naprej.
   - Datoteke: `frontend/src/context/DataProvider.tsx`
   - SK: SK1, SK8
   - Preverjanje: `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test` v `frontend` – zeleno (vedenje preverijo testi v T4.1).
