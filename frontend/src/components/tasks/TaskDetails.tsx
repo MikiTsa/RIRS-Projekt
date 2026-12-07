@@ -40,17 +40,13 @@ export default function TaskDetails({ task }: { task?: Task }) {
           <dt>Rok</dt>
           <dd>
             <CalendarDays size={14} />
-            {task.deadline} 2026
+            {task.deadline}
           </dd>
         </div>
       </dl>
       <div className="instruction-note">
         <h4>Navodila za delo</h4>
-        <p>
-          Upoštevajte potrjena projektna izhodišča in skupna referenčna gradiva.
-          Prvi osnutek delite z vodjo projekta, zberite povratne informacije
-          ekipe in pripravite jasna navodila za naslednji pregled.
-        </p>
+        <p>{task.instructions}</p>
       </div>
     </section>
   );

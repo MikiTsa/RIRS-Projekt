@@ -23,6 +23,7 @@ export interface Project {
   tasks: number;
   managerId: string;
   managerName: string;
+  memberIds: string[];
 }
 
 export interface Task {
@@ -41,6 +42,17 @@ export interface Task {
   databaseId: number;
   projectId: string;
   instructions?: string;
+}
+
+export interface NewTask {
+  projectId: string;
+  title: string;
+  description: string;
+  instructions: string;
+  deadline: string;
+  assigneeId: string;
+  priority: Task["priority"];
+  status: Task["status"];
 }
 
 export interface TimeEntry { id: number; date: string; dateTime: string; project: string; task: string; start: string; end: string; duration: string; durationMinutes: number; }

@@ -26,6 +26,11 @@ const priorityLabel = { [Priority.LOW]: "Nizka", [Priority.MEDIUM]: "Srednja", [
 
 export function initials(name: string) { return name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(); }
 function formatDate(value: Date | null) { return value ? new Intl.DateTimeFormat("sl-SI").format(value) : "—"; }
+function parseDeadline(value: unknown) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T12:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : null;
+}
 export function durationLabel(minutes: number | null) {
   if (!minutes) return "0 min";
   const hours = Math.floor(minutes / 60), rest = minutes % 60;
@@ -125,7 +130,7 @@ app.get("/api/bootstrap", requireAuth, async (req: AuthRequest, res) => {
   res.json({
     projects: projects.map((project) => {
       const done = project.tasks.filter((task) => task.status === TaskStatus.DONE).length;
-      return { id: String(project.id), name: project.name, description: project.description || "", status: projectStatus[project.status], progress: project.tasks.length ? Math.round(done / project.tasks.length * 100) : 0, members: project.members.map(({ user }) => initials(user.name)), managerId: String(project.managerId), managerName: project.manager.name, start: formatDate(project.startDate), end: formatDate(project.endDate), tasks: project.tasks.length };
+      return { id: String(project.id), name: project.name, description: project.description || "", status: projectStatus[project.status], progress: project.tasks.length ? Math.round(done / project.tasks.length * 100) : 0, members: project.members.map(({ user }) => initials(user.name)), memberIds: project.members.map(({ userId }) => String(userId)), managerId: String(project.managerId), managerName: project.manager.name, start: formatDate(project.startDate), end: formatDate(project.endDate), tasks: project.tasks.length };
     }),
     tasks: tasks.map((task) => taskItem(task)),
     people: users.map((user) => ({ id: String(user.id), name: user.name, initials: initials(user.name), email: user.email, role: roleLabel[user.role], projects: user.memberships.map(({ project }) => project.name).join(", ") || "Brez projekta", assigned: user.assignedTasks.length, completed: user.assignedTasks.filter((task) => task.status === TaskStatus.DONE).length, hours: durationLabel(user.timeEntries.reduce((sum, item) => sum + (item.duration || 0), 0)), status: "Aktiven" })),
@@ -159,6 +164,37 @@ app.patch("/api/tasks/:id/status", requireAuth, async (req: AuthRequest, res) =>
   }
   const updated = await prisma.task.update({ where: { id }, data: { status }, include: { project: true, assignedTo: true, timeEntries: true } });
   res.json(taskItem(updated));
+});
+
+app.post("/api/tasks", requireAuth, async (req: AuthRequest, res) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const projectId = Number(body.projectId);
+  const assignedToId = Number(body.assignedToId);
+  const title = typeof body.title === "string" ? body.title.trim() : "";
+  const instructions = typeof body.instructions === "string" ? body.instructions.trim() : "";
+  const description = typeof body.description === "string" ? body.description.trim() || null : null;
+  const deadline = parseDeadline(body.deadline);
+  const priority = (body.priority ?? Priority.MEDIUM) as Priority;
+  const status = (body.status ?? TaskStatus.TODO) as TaskStatus;
+  if (![projectId, assignedToId].every((id) => Number.isInteger(id) && id > 0) || !title || !instructions || !deadline || !Object.values(Priority).includes(priority) || !Object.values(TaskStatus).includes(status)) {
+    res.status(400).json({ message: "Naslov, navodila za delo, veljaven rok in odgovorna oseba so obvezni." });
+    return;
+  }
+  const project = await prisma.project.findFirst({ where: { id: projectId, ...projectScope(req.auth!) }, include: { members: true } });
+  if (!project) {
+    res.status(404).json({ message: "Projekta ni mogoče najti." });
+    return;
+  }
+  if (project.managerId !== req.auth!.id) {
+    res.status(403).json({ message: "Nalogo lahko doda le vodja tega projekta." });
+    return;
+  }
+  if (!project.members.some((member) => member.userId === assignedToId)) {
+    res.status(400).json({ message: "Odgovorna oseba mora biti član projekta." });
+    return;
+  }
+  const task = await prisma.task.create({ data: { title, description, instructions, deadline, priority, status, projectId, assignedToId, createdById: req.auth!.id }, include: { project: true, assignedTo: true, timeEntries: true } });
+  res.status(201).json(taskItem(task));
 });
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {

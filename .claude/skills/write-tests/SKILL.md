@@ -83,6 +83,8 @@ afterEach(() => {
 - Components that use a context get it through the provider value, e.g. `<AuthContext.Provider value={...}>` or `<DataContext.Provider value={...}>` (see `frontend/test/RouteGuards.test.tsx`); routes through `MemoryRouter`.
 - Interact with `fireEvent` (`@testing-library/user-event` is not installed); find elements by role or label (`screen.getByRole`, `screen.getByLabelText`), like a user would.
 - Assert the request: `expect(fetchMock).toHaveBeenCalledWith("/api/<path>", expect.objectContaining({ method: "PATCH" }))`.
+- With the real `DataProvider`, `fetch` must answer by URL and method (`/api/bootstrap` plus the call under test), as in `frontend/test/KanbanBoard.test.tsx`; the single-response `mockFetch` above fits only one request.
+- jsdom does not implement `<dialog>.showModal()`: test a form shown in `PreviewProvider` as its own component with an `onClose` mock (see `frontend/test/TaskForm.test.tsx`).
 
 ## Run
 

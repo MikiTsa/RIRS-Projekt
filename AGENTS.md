@@ -17,7 +17,7 @@ Prerequisites: Node.js 24, npm, Docker (for the local PostgreSQL database).
 | Tests | `npm test` | `npm test` |
 | Build | `npm run build` (→ `dist/`) | `npm run build` (→ `dist/`), start with `npm start` |
 
-- Local database: `docker run -d --name workit-db -e POSTGRES_PASSWORD=password -e POSTGRES_DB=workit -p 5432:5432 postgres:17`, then in `backend`: `npm run db:migrate` and `npm run db:seed` (seed users, password `geslo123`, e.g. `ana.novak@workit.si` employee, `luka.kovac@workit.si` project manager, `neza.pirc@workit.si` company manager).
+- Local database: `docker run -d --name workit-db -e POSTGRES_PASSWORD=password -e POSTGRES_DB=workit -p 5432:5432 postgres:17`, then in `backend`: `npm run db:migrate` and `npm run db:seed` (seed users, password `geslo123`, e.g. `ana.novak@workit.si` employee, `luka.kovac@workit.si` project manager, `neza.pirc@workit.si` company manager). Luka manages all four seed projects and is a member of each; Neža manages none.
 - The user creates `backend/.env` from `backend/.env.example`; the agent does not read or edit it.
 - In development Vite proxies `/api` to `http://localhost:3001`, so both parts must be running.
 - Tests need no database: backend tests replace Prisma with a mock.
@@ -38,6 +38,8 @@ backend/
 frontend/
   src/pages/                  pages (*Page.tsx); routing in src/routes/AppRouter.tsx
   src/components/<area>/      components by area (tasks, projects, my-day, time-tracking …)
+  src/components/common/PreviewProvider.tsx  one modal dialog for all forms, opened with usePreview().open({ kind }); fields in PreviewFields.tsx, task form in tasks/TaskForm.tsx
+  src/components/tasks/KanbanBoard.tsx       keeps its own copy of tasks (cards); new tasks from data are appended
   src/context/                AuthProvider (login), DataProvider (data from /api/bootstrap)
   src/services/api.ts         apiRequest – the only way to call the backend
   src/types/                  types (ui.ts, auth.ts)

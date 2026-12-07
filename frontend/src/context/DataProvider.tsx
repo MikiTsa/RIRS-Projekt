@@ -4,9 +4,10 @@ import { apiRequest } from "../services/api";
 import { useAuth } from "./AuthContext";
 import { DataContext, emptyData } from "./DataContext";
 import type { AppData } from "./DataContext";
-import type { Task } from "../types/ui";
+import type { NewTask, Task } from "../types/ui";
 
 const statusValue: Record<Task["status"], string> = { "Za opraviti": "TODO", "V teku": "IN_PROGRESS", "Opravljeno": "DONE" };
+const priorityValue: Record<Task["priority"], string> = { "Nizka": "LOW", "Srednja": "MEDIUM", "Visoka": "HIGH" };
 
 export default function DataProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -29,6 +30,9 @@ export default function DataProvider({ children }: { children: ReactNode }) {
     setData((current) => ({ ...current, tasks: current.tasks.map((task) => task.databaseId === databaseId ? { ...task, status } : task) }));
     try { await apiRequest(`/tasks/${databaseId}/status`, { method: "PATCH", body: JSON.stringify({ status: statusValue[status] }) }); }
     catch (reason) { await refresh(); throw reason; }
+  }, createTask: async (task: NewTask) => {
+    const created = await apiRequest<Task>("/tasks", { method: "POST", body: JSON.stringify({ projectId: Number(task.projectId), title: task.title, description: task.description, instructions: task.instructions, deadline: task.deadline, assignedToId: Number(task.assigneeId), priority: priorityValue[task.priority], status: statusValue[task.status] }) });
+    setData((current) => ({ ...current, tasks: [...current.tasks, created] }));
   } }), [data, loading, error, refresh]);
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

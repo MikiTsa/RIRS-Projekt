@@ -47,7 +47,18 @@ export default function KanbanBoard({
   const board = useRef<HTMLDivElement>(null);
   const pointerOrigin = useRef<{ x: number; y: number } | null>(null);
   const { open } = usePreview();
-  const boardCards = cards.length ? cards : sourceItems;
+  const boardCards = withNewItems(cards);
+
+  function withNewItems(current: Task[]) {
+    return current.length
+      ? [
+          ...current,
+          ...sourceItems.filter(
+            (item) => !current.some((card) => card.id === item.id),
+          ),
+        ]
+      : sourceItems;
+  }
 
   function canMove(task: Task) {
     return task.assigneeId !== null && task.assigneeId === user?.id;
@@ -78,7 +89,7 @@ export default function KanbanBoard({
     const task = boardCards.find((card) => card.id === id);
     if (!task || !canMove(task)) return;
     setCards((current) => {
-      const base = current.length ? current : sourceItems;
+      const base = withNewItems(current);
       const original = base.find((card) => card.id === id);
       if (!original || before === id) return base;
       const next = base.filter((card) => card.id !== id);

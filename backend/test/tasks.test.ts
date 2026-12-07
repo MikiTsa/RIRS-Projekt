@@ -2,7 +2,8 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const prisma = vi.hoisted(() => ({
-  task: { findFirst: vi.fn(), update: vi.fn() },
+  task: { findFirst: vi.fn(), update: vi.fn(), create: vi.fn() },
+  project: { findFirst: vi.fn() },
 }));
 vi.mock("../src/db.js", () => ({ prisma }));
 
@@ -106,5 +107,147 @@ describe("PATCH /api/tasks/:id/status", () => {
     const response = await patchStatus("5", projectManagerToken).send({ status: "DONE" });
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({ status: "Opravljeno", assigneeId: "7" });
+  });
+});
+
+const project = { id: 1, managerId: 7, members: [{ userId: 7 }, { userId: 2 }, { userId: 3 }] };
+const newTask = {
+  projectId: 1,
+  title: "  Priprava kontrolnega seznama ",
+  description: "",
+  instructions: "Preverite kontrast barv in velikost pisave.",
+  deadline: "2026-12-20",
+  assignedToId: 2,
+  priority: "HIGH",
+  status: "TODO",
+};
+
+function createdTask(priority: string, status: string) {
+  return {
+    id: 9,
+    title: "Priprava kontrolnega seznama",
+    description: null,
+    instructions: "Preverite kontrast barv in velikost pisave.",
+    status,
+    priority,
+    deadline: new Date("2026-12-20T12:00:00Z"),
+    projectId: 1,
+    assignedToId: 2,
+    project: { name: "Prenova spletne strani" },
+    assignedTo: { name: "Ana Novak" },
+    timeEntries: [],
+  };
+}
+
+function postTask(token: string) {
+  return request(app).post("/api/tasks").set("Authorization", `Bearer ${token}`);
+}
+
+describe("POST /api/tasks", () => {
+  it("brez žetona vrne 401", async () => {
+    const response = await request(app).post("/api/tasks").send(newTask);
+    expect(response.status).toBe(401);
+    expect(prisma.task.create).not.toHaveBeenCalled();
+  });
+
+  it("zavrne nalogo brez naslova, navodil, roka ali odgovorne osebe", async () => {
+    const bodies = [
+      { ...newTask, title: undefined },
+      { ...newTask, title: "   " },
+      { ...newTask, instructions: undefined },
+      { ...newTask, instructions: "   " },
+      { ...newTask, deadline: undefined },
+      { ...newTask, assignedToId: undefined },
+    ];
+    for (const body of bodies) {
+      const response = await postTask(projectManagerToken).send(body);
+      expect(response.status).toBe(400);
+    }
+    expect(prisma.project.findFirst).not.toHaveBeenCalled();
+    expect(prisma.task.create).not.toHaveBeenCalled();
+  });
+
+  it("zavrne neveljaven rok, prioriteto, stanje ali projekt", async () => {
+    const bodies = [
+      { ...newTask, deadline: "2026-02-30" },
+      { ...newTask, deadline: "20. 12. 2026" },
+      { ...newTask, priority: "Srednja" },
+      { ...newTask, status: "ARHIVIRANO" },
+      { ...newTask, projectId: "abc" },
+    ];
+    for (const body of bodies) {
+      const response = await postTask(projectManagerToken).send(body);
+      expect(response.status).toBe(400);
+    }
+    expect(prisma.project.findFirst).not.toHaveBeenCalled();
+    expect(prisma.task.create).not.toHaveBeenCalled();
+  });
+
+  it("projekt, ki ne obstaja ali ga uporabnik ne vidi, zavrne kot neobstoječ", async () => {
+    prisma.project.findFirst.mockResolvedValue(null);
+    const response = await postTask(projectManagerToken).send(newTask);
+    expect(response.status).toBe(404);
+    expect(prisma.project.findFirst).toHaveBeenCalledWith({ where: { id: 1, OR: [{ managerId: 7 }, { members: { some: { userId: 7 } } }] }, include: { members: true } });
+    expect(prisma.task.create).not.toHaveBeenCalled();
+  });
+
+  it("zavrne dodajanje v projekt, ki ga vodi drug vodja projekta", async () => {
+    prisma.project.findFirst.mockResolvedValue({ ...project, managerId: 8 });
+    const response = await postTask(projectManagerToken).send(newTask);
+    expect(response.status).toBe(403);
+    expect(prisma.task.create).not.toHaveBeenCalled();
+  });
+
+  it("zaposlenemu, ki je član projekta, zavrne dodajanje", async () => {
+    prisma.project.findFirst.mockResolvedValue(project);
+    const response = await postTask(employeeToken).send(newTask);
+    expect(response.status).toBe(403);
+    expect(prisma.task.create).not.toHaveBeenCalled();
+  });
+
+  it("vodji podjetja, ki projekta ne vodi, zavrne dodajanje", async () => {
+    prisma.project.findFirst.mockResolvedValue(project);
+    const response = await postTask(companyManagerToken).send(newTask);
+    expect(response.status).toBe(403);
+    expect(prisma.project.findFirst).toHaveBeenCalledWith({ where: { id: 1 }, include: { members: true } });
+    expect(prisma.task.create).not.toHaveBeenCalled();
+  });
+
+  it("zavrne odgovorno osebo, ki ni član projekta", async () => {
+    prisma.project.findFirst.mockResolvedValue(project);
+    const response = await postTask(projectManagerToken).send({ ...newTask, assignedToId: 4 });
+    expect(response.status).toBe(400);
+    expect(prisma.task.create).not.toHaveBeenCalled();
+  });
+
+  it("vodja projekta ustvari nalogo v projektu, ki ga vodi", async () => {
+    prisma.project.findFirst.mockResolvedValue(project);
+    prisma.task.create.mockResolvedValue(createdTask("HIGH", "TODO"));
+    const response = await postTask(projectManagerToken).send(newTask);
+    expect(response.status).toBe(201);
+    expect(prisma.task.create).toHaveBeenCalledWith({
+      data: {
+        title: "Priprava kontrolnega seznama",
+        description: null,
+        instructions: "Preverite kontrast barv in velikost pisave.",
+        deadline: new Date("2026-12-20T12:00:00Z"),
+        priority: "HIGH",
+        status: "TODO",
+        projectId: 1,
+        assignedToId: 2,
+        createdById: 7,
+      },
+      include: { project: true, assignedTo: true, timeEntries: true },
+    });
+    expect(response.body).toMatchObject({ databaseId: 9, title: "Priprava kontrolnega seznama", instructions: "Preverite kontrast barv in velikost pisave.", status: "Za opraviti", priority: "Visoka", assigneeId: "2" });
+  });
+
+  it("brez prioritete in stanja uporabi privzeti vrednosti", async () => {
+    prisma.project.findFirst.mockResolvedValue(project);
+    prisma.task.create.mockResolvedValue(createdTask("MEDIUM", "TODO"));
+    const response = await postTask(projectManagerToken).send({ ...newTask, priority: undefined, status: undefined });
+    expect(response.status).toBe(201);
+    expect(prisma.task.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ priority: "MEDIUM", status: "TODO" }) }));
+    expect(response.body).toMatchObject({ priority: "Srednja", status: "Za opraviti" });
   });
 });

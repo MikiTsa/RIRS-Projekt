@@ -58,6 +58,14 @@ Validate enums with `Object.values(<Enum>).includes(value)`. Map enums to labels
 3. `frontend/src/context/DataProvider.tsx`: implement it like `toggleDailyTask`: update `data` optimistically, call `apiRequest(path, { method, body: JSON.stringify(...) })`, on error call `refresh()` and rethrow.
 4. Components call it through `useAppData()` and show the error message to the user (Slovenian), never fail silently.
 
+## Create (POST)
+
+Differences when the endpoint creates an item (example: `POST /api/tasks`):
+- Step 2 validates the whole body: required strings trimmed and not empty, ids positive integers, dates parsed strictly (`2026-02-30` must be rejected), optional enums get their default.
+- A check that needs the loaded record (e.g. the assignee must be a member of the project) comes after the 403 check and returns 400.
+- `prisma.<model>.create({ data, include })`, then `res.status(201).json(<same shape as in /api/bootstrap>)`.
+- `DataProvider`: no optimistic update (the server assigns the id). Call `apiRequest`, then add the returned item to `data`; on error do not call `refresh()`, rethrow so the form stays open with its values and shows the message.
+
 ## 4. Tests
 
 Use the `write-tests` skill. For the endpoint: 401 without a token, 400 invalid input, 404 not visible, 403 not allowed (if the rule exists), 200 success, and check that `prisma.<model>.update` was called with the right data on success and not called on every rejection. For the frontend: the provider/component calls the right path and method.
