@@ -73,7 +73,7 @@ Commit: `docs(specs): mark kanban status tasks as verified`
   - Datoteke: –
   - SK: SK10
   - Preverjanje: vsi ukazi zeleni, rezultati sporočeni uporabniku.
-- [ ] **T5.2 – Ročno preverjanje** (lokalna baza s seed podatki, oba dela zagnana, koraki iz `plan.md` §5): `ana.novak` povleče »Oblikovanje pregleda projekta« v »Opravljeno« z miško, osveži stran; Majina kartica nima kontrol za premik; `maja.sever` vidi nov status, napredek »Prenova spletne strani« na nadzorni plošči je višji; pri ustavljenem backendu se kartica vrne s sporočilom.
+- [x] **T5.2 – Ročno preverjanje** (lokalna baza s seed podatki, oba dela zagnana, koraki iz `plan.md` §5): `ana.novak` povleče »Oblikovanje pregleda projekta« v »Opravljeno« z miško, osveži stran; Majina kartica nima kontrol za premik; `maja.sever` vidi nov status, napredek »Prenova spletne strani« na nadzorni plošči je višji; pri ustavljenem backendu se kartica vrne s sporočilom.
   - Datoteke: –
   - SK: SK1, SK2, SK3, SK4, SK8, SK9, Z6
   - Preverjanje: uporabnik potrdi vse korake.
