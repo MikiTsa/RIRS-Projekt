@@ -6,6 +6,7 @@ import { PreviewContext } from "../../context/PreviewContext";
 import type { PreviewAction, PreviewKind } from "../../types/preview";
 import PreviewFields from "./PreviewFields";
 import TaskDetails from "../tasks/TaskDetails";
+import TaskForm from "../tasks/TaskForm";
 
 const titles: Record<PreviewKind, string> = {
   task: "Dodaj nalogo",
@@ -135,6 +136,8 @@ export default function PreviewProvider({ children }: { children: ReactNode }) {
                   Naloži priloge
                 </button>
               </div>
+            ) : action.kind === "task" ? (
+              <TaskForm action={action} onClose={() => setAction(null)} />
             ) : action.kind === "file-preview" ? (
               <div className="sample-file-preview">
                 <FileText size={34} />

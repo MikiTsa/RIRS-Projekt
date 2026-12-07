@@ -76,58 +76,6 @@ export default function PreviewFields({ action }: { action: PreviewAction }) {
           </label>
         </>
       );
-    case "task":
-      return (
-        <>
-          <label>
-            Naslov naloge
-            <input name="title" placeholder="Kaj je treba opraviti?" />
-          </label>
-          <label>
-            Opis
-            <textarea
-              name="description"
-              rows={3}
-              placeholder="Dodajte nekaj pojasnil za ekipo …"
-            />
-          </label>
-          <div className="form-grid">
-            <ProjectSelect value={action.project?.name} />
-            <PersonSelect />
-          </div>
-          <div className="form-grid">
-            <label>
-              Prioriteta
-              <select name="priority" defaultValue="Srednja">
-                <option>Nizka</option>
-                <option>Srednja</option>
-                <option>Visoka</option>
-              </select>
-            </label>
-            <label>
-              Rok
-              <input name="deadline" type="date" />
-            </label>
-          </div>
-          <label>
-            Stanje
-            <select name="status" defaultValue={action.status || "Za opraviti"}>
-              <option>Za opraviti</option>
-              <option>V teku</option>
-              <option>Opravljeno</option>
-            </select>
-          </label>
-          <label>
-            Navodila za delo
-            <textarea
-              name="instructions"
-              rows={3}
-              placeholder="Referenčna gradiva, opombe za predajo ali naslednji koraki …"
-            />
-          </label>
-          <UploadField />
-        </>
-      );
     case "project":
       return (
         <>

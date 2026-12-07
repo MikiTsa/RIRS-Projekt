@@ -48,19 +48,19 @@ Commit: `feat(frontend): add task creation to data provider`
 
 Commit: `feat(frontend): save task form and show new tasks on board`
 
-- [ ] **T4.1 – Frontend testi (najprej).** `describe("TaskForm")` s 5 testi iz `plan.md` §5: le projekti, ki jih uporabnik vodi; le člani izbranega projekta (tudi po menjavi projekta); sporočilo namesto polj za uporabnika brez projektov; uspešna oddaja (`fetch` z `/api/tasks`, `POST`, pričakovano telo; `onClose` klican; nova kartica takoj v stolpcu »V teku«); napaka 400 (`role="alert"` s sporočilom, `onClose` ni klican, vneseni naslov ostane). Pravi `DataProvider`, `AuthContext.Provider`, `PreviewContext.Provider`, `vi.stubGlobal("fetch")` glede na URL in metodo; `TaskForm` in `KanbanBoard` izrisana šele po nalaganju podatkov.
+- [x] **T4.1 – Frontend testi (najprej).** `describe("TaskForm")` s 5 testi iz `plan.md` §5: le projekti, ki jih uporabnik vodi; le člani izbranega projekta (tudi po menjavi projekta); sporočilo namesto polj za uporabnika brez projektov; uspešna oddaja (`fetch` z `/api/tasks`, `POST`, pričakovano telo; `onClose` klican; nova kartica takoj v stolpcu »V teku«); napaka 400 (`role="alert"` s sporočilom, `onClose` ni klican, vneseni naslov ostane). Pravi `DataProvider`, `AuthContext.Provider`, `PreviewContext.Provider`, `vi.stubGlobal("fetch")` glede na URL in metodo; `TaskForm` in `KanbanBoard` izrisana šele po nalaganju podatkov.
   - Datoteke: `frontend/test/TaskForm.test.tsx` (nova)
   - SK: SK1, SK2, SK4, SK8
   - Preverjanje: `npx vitest run test/TaskForm.test.tsx` v `frontend` – testi padejo (komponenta še ne obstaja).
-- [ ] **T4.2 – Komponenta `TaskForm`.** Projekti, ki jih uporabnik vodi (`managerId === user.id`); brez njih sporočilo »Naloge dodaja vodja projekta. Ne vodite nobenega projekta.« in gumb »Zapri«; izbrani projekt (izbira → `action.project`, če ga vodi → prvi); »Dodeljeno« le člani izbranega projekta s prazno prvo možnostjo in `key` = ID projekta; ostala polja z obstoječimi oznakami, privzeta prioriteta »Srednja«, stanje `action.status || "Za opraviti"`, `UploadField` nespremenjen; oddaja prek `createTask`, nato `onClose()`; ob napaki `<p className="auth-error" role="alert">` (privzeto »Naloge ni bilo mogoče shraniti.«), obrazec ostane izrisan.
+- [x] **T4.2 – Komponenta `TaskForm`.** Projekti, ki jih uporabnik vodi (`managerId === user.id`); brez njih sporočilo »Naloge dodaja vodja projekta. Ne vodite nobenega projekta.« in gumb »Zapri«; izbrani projekt (izbira → `action.project`, če ga vodi → prvi); »Dodeljeno« le člani izbranega projekta s prazno prvo možnostjo in `key` = ID projekta; ostala polja z obstoječimi oznakami, privzeta prioriteta »Srednja«, stanje `action.status || "Za opraviti"`, `UploadField` nespremenjen; oddaja prek `createTask`, nato `onClose()`; ob napaki `<p className="auth-error" role="alert">` (privzeto »Naloge ni bilo mogoče shraniti.«), obrazec ostane izrisan.
   - Datoteke: `frontend/src/components/tasks/TaskForm.tsx` (nova)
   - SK: SK1, SK2, SK4, SK8
   - Preverjanje: testi iz T4.1 razen prikaza na tabli zeleni.
-- [ ] **T4.3 – Povezava v dialog.** `PreviewProvider` za `kind: "task"` izriše `<TaskForm action={action} onClose={() => setAction(null)} />` namesto skupnega obrazca; iz `PreviewFields` se odstrani `case "task"`.
+- [x] **T4.3 – Povezava v dialog.** `PreviewProvider` za `kind: "task"` izriše `<TaskForm action={action} onClose={() => setAction(null)} />` namesto skupnega obrazca; iz `PreviewFields` se odstrani `case "task"`.
   - Datoteke: `frontend/src/components/common/PreviewProvider.tsx`, `frontend/src/components/common/PreviewFields.tsx`
   - SK: SK1, SK8
   - Preverjanje: `npm run typecheck` v `frontend`; delovanje v dialogu preveri ročni korak v T6.2.
-- [ ] **T4.4 – Nove naloge na tabli.** V `KanbanBoard` pomožna funkcija `withNewItems(current)` (prazen `current` → `sourceItems`, sicer `current` + naloge iz `sourceItems`, ki jih v njem ni) za `boardCards` in `base` v `moveTask`.
+- [x] **T4.4 – Nove naloge na tabli.** V `KanbanBoard` pomožna funkcija `withNewItems(current)` (prazen `current` → `sourceItems`, sicer `current` + naloge iz `sourceItems`, ki jih v njem ni) za `boardCards` in `base` v `moveTask`.
   - Datoteke: `frontend/src/components/tasks/KanbanBoard.tsx`
   - SK: SK1
   - Preverjanje: `npx vitest run test/TaskForm.test.tsx test/KanbanBoard.test.tsx` – vsi zeleni; nato `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test` v `frontend` – vse zeleno.
