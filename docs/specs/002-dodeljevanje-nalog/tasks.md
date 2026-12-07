@@ -69,11 +69,11 @@ Commit: `feat(frontend): save task form and show new tasks on board`
 
 Commit: `feat(frontend): show task instructions and fix deadline year in details`
 
-- [ ] **T5.1 – Frontend testa (najprej).** `describe("TaskDetails")` z 2 testoma iz `plan.md` §5: prikaže opis in navodila podane naloge, vnaprej zapisanega besedila ni; rok je prikazan kot »20. 12. 2026«, ne »20. 12. 2026 2026«. `DataContext.Provider` z vrednostjo s praznimi podatki in `vi.fn()` funkcijami.
+- [x] **T5.1 – Frontend testa (najprej).** `describe("TaskDetails")` z 2 testoma iz `plan.md` §5: prikaže opis in navodila podane naloge, vnaprej zapisanega besedila ni; rok je prikazan kot »20. 12. 2026«, ne »20. 12. 2026 2026«. `DataContext.Provider` z vrednostjo s praznimi podatki in `vi.fn()` funkcijami.
   - Datoteke: `frontend/test/TaskDetails.test.tsx` (nova)
   - SK: SK7
   - Preverjanje: `npx vitest run test/TaskDetails.test.tsx` v `frontend` – oba testa padeta.
-- [ ] **T5.2 – Prikaz navodil in roka.** Vnaprej zapisani odstavek pod »Navodila za delo« zamenja `<p>{task.instructions}</p>`; rok `{task.deadline}` brez dodanega » 2026« (odločitev 5).
+- [x] **T5.2 – Prikaz navodil in roka.** Vnaprej zapisani odstavek pod »Navodila za delo« zamenja `<p>{task.instructions}</p>`; rok `{task.deadline}` brez dodanega » 2026« (odločitev 5).
   - Datoteke: `frontend/src/components/tasks/TaskDetails.tsx`
   - SK: SK7
   - Preverjanje: `npx vitest run test/TaskDetails.test.tsx` zeleno; nato `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test` v `frontend` – vse zeleno.
