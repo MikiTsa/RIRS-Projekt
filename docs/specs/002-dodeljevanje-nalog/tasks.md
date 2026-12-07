@@ -9,7 +9,7 @@
 
 Commit: `feat(backend): add project member ids to bootstrap`
 
-- [ ] **T1.1 – Polje `memberIds`.** V preslikavi projekta v `/api/bootstrap` novo polje `memberIds: project.members.map(({ userId }) => String(userId))`; druga polja nespremenjena.
+- [x] **T1.1 – Polje `memberIds`.** V preslikavi projekta v `/api/bootstrap` novo polje `memberIds: project.members.map(({ userId }) => String(userId))`; druga polja nespremenjena.
   - Datoteke: `backend/src/app.ts`
   - SK: SK4 (podatek za vmesnik)
   - Preverjanje: `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test` v `backend` – zeleno, obstoječi testi nespremenjeni; v diffu se oblika projekta razlikuje le po novem polju.

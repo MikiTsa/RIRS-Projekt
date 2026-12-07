@@ -125,7 +125,7 @@ app.get("/api/bootstrap", requireAuth, async (req: AuthRequest, res) => {
   res.json({
     projects: projects.map((project) => {
       const done = project.tasks.filter((task) => task.status === TaskStatus.DONE).length;
-      return { id: String(project.id), name: project.name, description: project.description || "", status: projectStatus[project.status], progress: project.tasks.length ? Math.round(done / project.tasks.length * 100) : 0, members: project.members.map(({ user }) => initials(user.name)), managerId: String(project.managerId), managerName: project.manager.name, start: formatDate(project.startDate), end: formatDate(project.endDate), tasks: project.tasks.length };
+      return { id: String(project.id), name: project.name, description: project.description || "", status: projectStatus[project.status], progress: project.tasks.length ? Math.round(done / project.tasks.length * 100) : 0, members: project.members.map(({ user }) => initials(user.name)), memberIds: project.members.map(({ userId }) => String(userId)), managerId: String(project.managerId), managerName: project.manager.name, start: formatDate(project.startDate), end: formatDate(project.endDate), tasks: project.tasks.length };
     }),
     tasks: tasks.map((task) => taskItem(task)),
     people: users.map((user) => ({ id: String(user.id), name: user.name, initials: initials(user.name), email: user.email, role: roleLabel[user.role], projects: user.memberships.map(({ project }) => project.name).join(", ") || "Brez projekta", assigned: user.assignedTasks.length, completed: user.assignedTasks.filter((task) => task.status === TaskStatus.DONE).length, hours: durationLabel(user.timeEntries.reduce((sum, item) => sum + (item.duration || 0), 0)), status: "Aktiven" })),
