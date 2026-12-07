@@ -35,15 +35,15 @@ Commit: `feat(backend): add endpoint to change status of assigned task`
 
 Commit: `feat(frontend): add task status update to data provider`
 
-- [ ] **T3.1 – Tip `Task`.** Novo polje `assigneeId: string | null`.
+- [x] **T3.1 – Tip `Task`.** Novo polje `assigneeId: string | null`.
   - Datoteke: `frontend/src/types/ui.ts`
   - SK: SK4
   - Preverjanje: `npm run typecheck` v `frontend`.
-- [ ] **T3.2 – Tip konteksta.** `updateTaskStatus: (databaseId: number, status: Task["status"]) => Promise<void>`.
+- [x] **T3.2 – Tip konteksta.** `updateTaskStatus: (databaseId: number, status: Task["status"]) => Promise<void>`.
   - Datoteke: `frontend/src/context/DataContext.ts`
   - SK: SK1, SK8
   - Preverjanje: `npm run typecheck` (javi manjkajočo implementacijo do T3.3).
-- [ ] **T3.3 – Implementacija v `DataProvider`.** Po vzoru `toggleDailyTask`: preslikava oznaka → enum, optimistična posodobitev `data.tasks`, `apiRequest` na `/tasks/${databaseId}/status` (`PATCH`, `{ status }`), ob napaki `refresh()` in napaka naprej.
+- [x] **T3.3 – Implementacija v `DataProvider`.** Po vzoru `toggleDailyTask`: preslikava oznaka → enum, optimistična posodobitev `data.tasks`, `apiRequest` na `/tasks/${databaseId}/status` (`PATCH`, `{ status }`), ob napaki `refresh()` in napaka naprej.
   - Datoteke: `frontend/src/context/DataProvider.tsx`
   - SK: SK1, SK8
   - Preverjanje: `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test` v `frontend` – zeleno (vedenje preverijo testi v T4.1).
