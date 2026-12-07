@@ -33,6 +33,7 @@ export interface Task {
   status: "Za opraviti" | "V teku" | "Opravljeno";
   priority: "Visoka" | "Srednja" | "Nizka";
   assignee: string;
+  assigneeId: string | null;
   name: string;
   deadline: string;
   duration: string;

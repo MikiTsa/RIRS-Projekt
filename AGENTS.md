@@ -49,7 +49,7 @@ docs/                         documentation in Slovenian (01–07, adr/, Wirefra
 ## Documentation – when to read it
 
 - `docs/05-uporabniske-zgodbe.md` – user stories with acceptance criteria. Read before any change to functionality; the criteria are the definition of done.
-- `docs/07-pregled-projekta.md` – what is implemented and what is missing. Read before starting work on a story.
+- `docs/07-pregled-projekta.md` – what was implemented and what was missing at takeover (commit `45f1ae4`); it is not updated, features finished since then are in `docs/specs/`. Read before starting work on a story.
 - `docs/specs/NNN-<name>/` – spec-driven flow (spec.md → plan.md → tasks.md). When working on a feature, read its folder first.
 - `docs/adr/` – architecture decisions. Read before changing architecture, libraries or technologies. ADR-0005 (`pg`) is outdated: the code uses Prisma ORM.
 - `docs/03-podatkovni-model.md` and `backend/prisma/schema.prisma` – before working with data.
@@ -63,6 +63,7 @@ General
 - Do only what the task or spec asks; no extra features, files or libraries.
 - Naming: variables and functions camelCase, types and components PascalCase, CSS classes kebab-case.
 - User-facing texts and error messages are in Slovenian, identifiers in code are in English.
+- Documentation in `docs/`, `README.md` and pull request descriptions is written in Slovenian; agent files (`AGENTS.md`, skills) in English.
 
 Backend
 - ESM: relative imports end with `.js` (`import { prisma } from "./db.js"`).

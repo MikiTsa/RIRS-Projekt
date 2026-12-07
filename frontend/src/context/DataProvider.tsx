@@ -4,6 +4,9 @@ import { apiRequest } from "../services/api";
 import { useAuth } from "./AuthContext";
 import { DataContext, emptyData } from "./DataContext";
 import type { AppData } from "./DataContext";
+import type { Task } from "../types/ui";
+
+const statusValue: Record<Task["status"], string> = { "Za opraviti": "TODO", "V teku": "IN_PROGRESS", "Opravljeno": "DONE" };
 
 export default function DataProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -21,6 +24,10 @@ export default function DataProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ data, loading, error, refresh, toggleDailyTask: async (id: number, done: boolean) => {
     setData((current) => ({ ...current, dailyTasks: current.dailyTasks.map((task) => task.id === id ? { ...task, done } : task) }));
     try { await apiRequest(`/daily-todos/${id}`, { method: "PATCH", body: JSON.stringify({ completed: done }) }); }
+    catch (reason) { await refresh(); throw reason; }
+  }, updateTaskStatus: async (databaseId: number, status: Task["status"]) => {
+    setData((current) => ({ ...current, tasks: current.tasks.map((task) => task.databaseId === databaseId ? { ...task, status } : task) }));
+    try { await apiRequest(`/tasks/${databaseId}/status`, { method: "PATCH", body: JSON.stringify({ status: statusValue[status] }) }); }
     catch (reason) { await refresh(); throw reason; }
   } }), [data, loading, error, refresh]);
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
