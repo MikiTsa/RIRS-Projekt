@@ -82,15 +82,15 @@ Commit: `feat(frontend): show task instructions and fix deadline year in details
 
 Commit: `docs: add create flow and dialog test notes for agents`
 
-- [ ] **T6.1 – Skill `add-api-endpoint`.** Kratek razdelek »Create (POST)« iz `plan.md` §4.8 (201, brez optimistične posodobitve, element v `data` po uspehu, brez `refresh()` ob napaki, preverjanje z naloženim zapisom je 400 za 404/403). V angleščini.
+- [x] **T6.1 – Skill `add-api-endpoint`.** Kratek razdelek »Create (POST)« iz `plan.md` §4.8 (201, brez optimistične posodobitve, element v `data` po uspehu, brez `refresh()` ob napaki, preverjanje z naloženim zapisom je 400 za 404/403). V angleščini.
   - Datoteke: `.claude/skills/add-api-endpoint/SKILL.md`
   - SK: –
   - Preverjanje: pregled uporabnika (zaščitena datoteka, urejanje zahteva potrditev).
-- [ ] **T6.2 – Skill `write-tests`.** Dve vrstici iz `plan.md` §4.8: `<dialog>.showModal()` v jsdom ne obstaja (obrazce iz `PreviewProvider` testiraj kot komponento); `fetch` za teste s pravim `DataProvider` odgovarja glede na URL in metodo. V angleščini.
+- [x] **T6.2 – Skill `write-tests`.** Dve vrstici iz `plan.md` §4.8: `<dialog>.showModal()` v jsdom ne obstaja (obrazce iz `PreviewProvider` testiraj kot komponento); `fetch` za teste s pravim `DataProvider` odgovarja glede na URL in metodo. V angleščini.
   - Datoteke: `.claude/skills/write-tests/SKILL.md`
   - SK: –
   - Preverjanje: pregled uporabnika.
-- [ ] **T6.3 – `AGENTS.md`.** V »Structure« vrstica o modalnih obrazcih (`PreviewProvider.tsx`, `PreviewFields.tsx`, `usePreview().open({ kind })`, obrazec naloge v `TaskForm.tsx`) in o lastni kopiji nalog v `KanbanBoard`; v vrstici o seedu, kdo vodi projekte (`luka.kovac` vodi vse štiri in je njihov član, `neza.pirc` nobenega).
+- [x] **T6.3 – `AGENTS.md`.** V »Structure« vrstica o modalnih obrazcih (`PreviewProvider.tsx`, `PreviewFields.tsx`, `usePreview().open({ kind })`, obrazec naloge v `TaskForm.tsx`) in o lastni kopiji nalog v `KanbanBoard`; v vrstici o seedu, kdo vodi projekte (`luka.kovac` vodi vse štiri in je njihov član, `neza.pirc` nobenega).
   - Datoteke: `AGENTS.md`
   - SK: –
   - Preverjanje: pregled uporabnika; `CLAUDE.md` (`@AGENTS.md`) ostane nespremenjen.
