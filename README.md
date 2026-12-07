@@ -58,18 +58,19 @@ Zagon na projektu:
 2. Na GitHubu ustvarite fine-grained token samo za ta repozitorij (dovoljenji Contents: read, Pull requests: read and write) in ga shranite v uporabniško okoljsko spremenljivko `GITHUB_PAT`. Tokena ne zapišite v nobeno datoteko. Nato odprite nov terminal.
 3. V korenski mapi repozitorija zaženite `claude`.
 4. Potrdite zaupanje mapi (šele nato veljajo nastavitve iz `.claude/settings.json`).
-5. Odobrite strežnik MCP `github` iz `.mcp.json`.
-6. Z ukazom `/mcp` preverite, da je strežnik `github` povezan.
+5. Odobrite strežnika MCP `github` in `workit` iz `.mcp.json` (za `workit` prej sledite [`mcp-server/README.md`](./mcp-server/README.md)).
+6. Z ukazom `/mcp` preverite, da sta strežnika povezana.
 
 | Datoteka | Namen |
 |---|---|
 | `AGENTS.md` | Navodila za agente: ukazi, struktura projekta, katero dokumentacijo prebrati pred delom, konvencije kode, testov in Gita, strežniki MCP in varnostne omejitve. |
 | `CLAUDE.md` | Vstopna datoteka za Claude Code; z `@AGENTS.md` uvozi skupna navodila, da so zapisana le enkrat. |
 | `.claude/settings.json` | Dovoljenja agenta: ukazi brez potrditve (lint, typecheck, testi, build), dejanja s potrditvijo (npr. `npm install`, `git push`, urejanje migracij in cevovoda), prepovedana dejanja (branje `.env`, `rm -rf`, `git push --force`, `git reset --hard`); registracija hooka. |
-| `.claude/hooks/lint-changed.mjs` | Hook: po vsakem urejanju datoteke `.ts`, `.tsx` ali `.js` v `frontend/` ali `backend/` zažene `oxlint --deny-warnings` in najdbe vrne agentu, ki jih mora odpraviti. |
+| `.claude/hooks/lint-changed.mjs` | Hook: po vsakem urejanju datoteke `.ts`, `.tsx` ali `.js` v `frontend/`, `backend/` ali `mcp-server/` zažene `oxlint --deny-warnings` in najdbe vrne agentu, ki jih mora odpraviti. |
 | `.claude/skills/add-api-endpoint/` | Skill: postopek za novo REST končno točko v `backend/src/app.ts` in povezavo s frontendom (`apiRequest`, `DataProvider`). |
 | `.claude/skills/write-tests/` | Skill: testi Vitest po konvencijah projekta (backend: supertest in nadomeščen Prisma; frontend: Testing Library in nadomeščen `fetch`). |
-| `.mcp.json` | Strežnik MCP `github` (oddaljeni GitHub MCP, orodji `repos` in `pull_requests`) za branje repozitorija in odpiranje pull requestov; token se prebere iz `GITHUB_PAT`. |
+| `.mcp.json` | Strežnika MCP: `github` (oddaljeni GitHub MCP, orodji `repos` in `pull_requests`) za branje repozitorija in odpiranje pull requestov, token se prebere iz `GITHUB_PAT`; `workit` (naš strežnik iz `mcp-server/`) za delo z aplikacijo workIT prek računa za agenta. |
+| `mcp-server/` | Lasten strežnik MCP za workIT: orodja `list_projects`, `list_tasks`, `update_task_status` in vir `workit://data-model`; kliče obstoječi API backenda. |
 | `docs/specs/` | Razvoj na osnovi specifikacij: za vsako funkcionalnost `spec.md` (zahteve, sprejemni kriteriji) → `plan.md` (tehnični načrt) → `tasks.md` (naloge za agenta). |
 
 ## Dokumentacija
