@@ -69,7 +69,7 @@ Commit: `feat(frontend): save kanban moves and limit them to assignee`
 
 Commit: `docs(specs): mark kanban status tasks as verified`
 
-- [ ] **T5.1 – Celotno preverjanje.** V `backend` in `frontend`: `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test`; obstoječi testi nespremenjeni.
+- [x] **T5.1 – Celotno preverjanje.** V `backend` in `frontend`: `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test`; obstoječi testi nespremenjeni.
   - Datoteke: –
   - SK: SK10
   - Preverjanje: vsi ukazi zeleni, rezultati sporočeni uporabniku.
