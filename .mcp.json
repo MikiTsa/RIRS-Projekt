@@ -7,6 +7,16 @@
         "Authorization": "Bearer ${GITHUB_PAT}",
         "X-MCP-Toolsets": "repos,pull_requests"
       }
+    },
+    "workit": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["mcp-server/dist/index.js"],
+      "env": {
+        "WORKIT_API_URL": "${WORKIT_API_URL:-http://localhost:3001}",
+        "WORKIT_EMAIL": "${WORKIT_EMAIL}",
+        "WORKIT_PASSWORD": "${WORKIT_PASSWORD}"
+      }
     }
   }
 }

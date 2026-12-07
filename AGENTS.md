@@ -45,6 +45,7 @@ frontend/
   src/types/                  types (ui.ts, auth.ts)
   src/styles/                 CSS
   test/                       Vitest + Testing Library (jsdom)
+mcp-server/                   our MCP server: the agent uses workIT through the backend API (README.md inside)
 docs/                         documentation in Slovenian (01–07, adr/, Wireframes/, specs/)
 ```
 
@@ -96,16 +97,18 @@ Repeatable procedures in `.claude/skills/<name>/SKILL.md`; follow the matching o
 
 ## Before handing in a change
 
-In `frontend` and `backend` run `npm run lint -- --deny-warnings`, `npm run typecheck` and `npm test`. All must pass. If a test fails, fix the code, not the test (change a test only if it is wrong and the user confirms). Report the results to the user.
+In `frontend` and `backend` run `npm run lint -- --deny-warnings`, `npm run typecheck` and `npm test`. After changes in `mcp-server` run `npm run lint -- --deny-warnings`, `npm run typecheck` and `npm run build` there. All must pass. If a test fails, fix the code, not the test (change a test only if it is wrong and the user confirms). Report the results to the user.
 
 ## MCP servers (`.mcp.json`)
 
 - `github` – remote GitHub MCP server (toolsets `repos`, `pull_requests`) for `MikiTsa/RIRS-Projekt`: open and read pull requests, read files, branches and commits. Open PRs into `MikiTsa/RIRS-Projekt` `main`, never into the upstream `Sarschi03/RIRS-Projekt`.
 - Auth: the token is read from the environment variable `GITHUB_PAT` (fine-grained token, only this repository); never write a token into `.mcp.json` or any file. Check the connection with `/mcp`.
+- `workit` – our server in `mcp-server/` (stdio): the agent uses the running workIT app as its own employee account. Tools `list_projects`, `list_tasks` (read) and `update_task_status` (write), resource `workit://data-model` (entities, labels, permission rules; read it first). Use it to read or change app data, not to change code.
+- `workit` needs the backend running, a build (`npm ci` and `npm run build` in `mcp-server`) and the user environment variables `WORKIT_EMAIL`, `WORKIT_PASSWORD` (optional `WORKIT_API_URL`, default `http://localhost:3001`). Never put credentials in a file and never log in as a seed user through it.
 
 ## Sensors and safety limits (Claude Code, `.claude/settings.json`)
 
-- Hook: after every `Edit`/`Write` of a `.ts/.tsx/.js` file in `frontend/` or `backend/`, `.claude/hooks/lint-changed.mjs` runs `oxlint --deny-warnings` on that file; findings come back to the agent, fix them before continuing.
+- Hook: after every `Edit`/`Write` of a `.ts/.tsx/.js` file in `frontend/`, `backend/` or `mcp-server/`, `.claude/hooks/lint-changed.mjs` runs `oxlint --deny-warnings` on that file; findings come back to the agent, fix them before continuing.
 - Allowed without a prompt: `npm run lint`, `npm run typecheck`, `npm test`, `npx vitest run`, `npm run build`.
 - Always asks the user: edits of workflows, migrations, `schema.prisma`, `Dockerfile`, `.env.example`, `.mcp.json`, `.claude/`; `npm install`, `npm run db:*`, `npx prisma`, `git push`.
 - Denied: reading or editing `.env`, reading private keys (`*.pem`, `*.key`, `~/.ssh`); `rm -rf`, `git push --force`/`-f`, `git reset --hard`, `prisma migrate reset`.
