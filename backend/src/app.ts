@@ -141,6 +141,26 @@ app.patch("/api/daily-todos/:id", requireAuth, async (req: AuthRequest, res) => 
   res.json(await prisma.dailyTodo.update({ where: { id }, data: { completed: Boolean(req.body.completed) } }));
 });
 
+app.patch("/api/tasks/:id/status", requireAuth, async (req: AuthRequest, res) => {
+  const id = Number(req.params.id);
+  const status = req.body?.status as TaskStatus;
+  if (!Number.isInteger(id) || !Object.values(TaskStatus).includes(status)) {
+    res.status(400).json({ message: "Neveljavna naloga ali status." });
+    return;
+  }
+  const task = await prisma.task.findFirst({ where: { id, ...taskScope(req.auth!) } });
+  if (!task) {
+    res.status(404).json({ message: "Naloge ni mogoče najti." });
+    return;
+  }
+  if (task.assignedToId !== req.auth!.id) {
+    res.status(403).json({ message: "Status lahko spremeni le oseba, ki ji je naloga dodeljena." });
+    return;
+  }
+  const updated = await prisma.task.update({ where: { id }, data: { status }, include: { project: true, assignedTo: true, timeEntries: true } });
+  res.json(taskItem(updated));
+});
+
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error(error);
   res.status(500).json({ message: "Prišlo je do napake na strežniku." });

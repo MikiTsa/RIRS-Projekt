@@ -22,11 +22,11 @@ Commit: `feat(backend): add assignee id to tasks in bootstrap`
 
 Commit: `feat(backend): add endpoint to change status of assigned task`
 
-- [ ] **T2.1 – Backend testi (najprej).** `describe("PATCH /api/tasks/:id/status")` z 9 testi iz `plan.md` §5: 401 brez žetona; 400 za neveljaven, manjkajoč status in oznako `"V teku"`; 400 za neštevilčen ID; 404 za nevidno/neobstoječo nalogo (s preverjanjem `where` v `findFirst`); 403 za tujo, nedodeljeno nalogo in vodjo podjetja brez dodelitve; 200 za zaposlenega in vodjo projekta z dodeljeno nalogo (preverjen klic `update` in telo odgovora). Pri vsaki zavrnitvi `update` ni klican.
+- [x] **T2.1 – Backend testi (najprej).** `describe("PATCH /api/tasks/:id/status")` z 9 testi iz `plan.md` §5: 401 brez žetona; 400 za neveljaven, manjkajoč status in oznako `"V teku"`; 400 za neštevilčen ID; 404 za nevidno/neobstoječo nalogo (s preverjanjem `where` v `findFirst`); 403 za tujo, nedodeljeno nalogo in vodjo podjetja brez dodelitve; 200 za zaposlenega in vodjo projekta z dodeljeno nalogo (preverjen klic `update` in telo odgovora). Pri vsaki zavrnitvi `update` ni klican.
   - Datoteke: `backend/test/tasks.test.ts` (nova)
   - SK: SK1, SK4, SK5, SK6, SK7
   - Preverjanje: `npx vitest run test/tasks.test.ts` v `backend` – novi testi padejo (točka še ne obstaja).
-- [ ] **T2.2 – Končna točka.** Pred upravljalcem napak: 401 (`requireAuth`) → 400 (ID, `TaskStatus`) → 404 (`findFirst` z `taskScope`) → 403 (`assignedToId !== req.auth!.id`) → `update` z `include` → 200 `taskItem(...)`. Sporočila v slovenščini kot v `plan.md` §2.
+- [x] **T2.2 – Končna točka.** Pred upravljalcem napak: 401 (`requireAuth`) → 400 (ID, `TaskStatus`) → 404 (`findFirst` z `taskScope`) → 403 (`assignedToId !== req.auth!.id`) → `update` z `include` → 200 `taskItem(...)`. Sporočila v slovenščini kot v `plan.md` §2.
   - Datoteke: `backend/src/app.ts`
   - SK: SK1, SK4, SK5, SK6, SK7
   - Preverjanje: `npx vitest run test/tasks.test.ts` zeleno; nato `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test` v `backend` – vse zeleno.
