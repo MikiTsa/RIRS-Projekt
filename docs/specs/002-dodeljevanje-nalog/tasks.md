@@ -99,14 +99,14 @@ Commit: `docs: add create flow and dialog test notes for agents`
 
 Commit: `docs(specs): mark task assignment tasks as verified`
 
-- [ ] **T7.1 – Celotno preverjanje.** V `backend` in `frontend`: `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test`; obstoječi testi nespremenjeni.
+- [x] **T7.1 – Celotno preverjanje.** V `backend` in `frontend`: `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test`; obstoječi testi nespremenjeni.
   - Datoteke: –
   - SK: SK9
   - Preverjanje: vsi ukazi zeleni, rezultati sporočeni uporabniku.
-- [ ] **T7.2 – Ročno preverjanje v brskalniku** (lokalna baza s seed podatki, oba dela zagnana, koraki 1–6 iz `plan.md` §5): `luka.kovac` vidi štiri projekte in le člane izbranega projekta; prazen obrazec ostane odprt s sporočilom; nova naloga za Ano se takoj pokaže v stolpcu svojega stanja (tudi iz gumba »+« v stolpcu »V teku« in na strani projekta); `ana.novak` vidi nalogo in v podrobnostih njena navodila in rok brez podvojenega leta, namesto polj vidi sporočilo; `neza.pirc` vidi sporočilo; pri ustavljenem backendu obrazec ostane odprt z vnesenimi podatki in sporočilom.
+- [x] **T7.2 – Ročno preverjanje v brskalniku** (lokalna baza s seed podatki, oba dela zagnana, koraki 1–6 iz `plan.md` §5): `luka.kovac` vidi štiri projekte in le člane izbranega projekta; prazen obrazec ostane odprt s sporočilom; nova naloga za Ano se takoj pokaže v stolpcu svojega stanja (tudi iz gumba »+« v stolpcu »V teku« in na strani projekta); `ana.novak` vidi nalogo in v podrobnostih njena navodila in rok brez podvojenega leta, namesto polj vidi sporočilo; `neza.pirc` vidi sporočilo; pri ustavljenem backendu obrazec ostane odprt z vnesenimi podatki in sporočilom.
   - Datoteke: –
   - SK: SK1, SK2, SK3, SK4, SK7, SK8
-  - Preverjanje: uporabnik potrdi vse korake.
+  - Preverjanje: izvedeno 7. 12. 2026 z avtomatiziranim brskalnikom (Edge prek Playwright, skripta izven repozitorija) na lokalni bazi, na zahtevo uporabnika; nedosegljiv backend simuliran z odgovorom 502 za `POST /api/tasks`; vsi koraki uspešni.
 - [ ] **T7.3 – Pull request** (po commitu skupine 7 in potrditvi uporabnika; ni commit): `git push` veje, PR prek GitHub MCP (`create_pull_request`) v `MikiTsa/RIRS-Projekt` `main` (ne v upstream); opis v slovenščini: orodje in model, število popravkov agenta in ročnih posegov (poda uporabnik), kaj je bilo dodano v `AGENTS.md` ali skille in zakaj (skupina 6, odločitev 6 v `plan.md`), kako sta bila uporabljena skilla `add-api-endpoint` in `write-tests`.
   - Datoteke: –
   - SK: SK9
