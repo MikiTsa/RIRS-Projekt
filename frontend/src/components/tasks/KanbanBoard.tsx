@@ -15,6 +15,7 @@ import type { Project, Task } from "../../types/ui";
 import { Avatar } from "../common/UI";
 import { usePreview } from "../../context/PreviewContext";
 import { useAppData } from "../../context/DataContext";
+import { useAuth } from "../../context/AuthContext";
 
 type Status = Task["status"];
 type DragItem = { kind: "task"; id: string } | { kind: "column"; id: Status };
@@ -32,7 +33,8 @@ export default function KanbanBoard({
   items?: Task[];
   project?: Project;
 }) {
-  const { data } = useAppData();
+  const { data, updateTaskStatus } = useAppData();
+  const { user } = useAuth();
   const sourceItems = items || data.tasks;
   const [cards, setCards] = useState<Task[]>(() =>
     sourceItems.map((item) => ({ ...item })),
@@ -41,17 +43,40 @@ export default function KanbanBoard({
   const [drag, setDrag] = useState<DragItem | null>(null);
   const [hover, setHover] = useState<Status | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [error, setError] = useState("");
   const board = useRef<HTMLDivElement>(null);
   const pointerOrigin = useRef<{ x: number; y: number } | null>(null);
   const { open } = usePreview();
   const boardCards = cards.length ? cards : sourceItems;
 
+  function canMove(task: Task) {
+    return task.assigneeId !== null && task.assigneeId === user?.id;
+  }
+  async function saveStatus(task: Task, status: Status) {
+    try {
+      await updateTaskStatus(task.databaseId, status);
+      setError("");
+    } catch (reason) {
+      setCards((current) =>
+        current.map((card) =>
+          card.id === task.id ? { ...card, status: task.status } : card,
+        ),
+      );
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "Statusa naloge ni bilo mogoče shraniti.",
+      );
+    }
+  }
   function moveTask(
     id: string,
     status: Status,
     before?: string,
     after = false,
   ) {
+    const task = boardCards.find((card) => card.id === id);
+    if (!task || !canMove(task)) return;
     setCards((current) => {
       const base = current.length ? current : sourceItems;
       const original = base.find((card) => card.id === id);
@@ -65,6 +90,7 @@ export default function KanbanBoard({
       return next;
     });
     setAnnouncement(`${id} je premaknjena v stolpec ${status}.`);
+    if (task.status !== status) void saveStatus(task, status);
   }
   function moveColumn(id: Status, target: Status) {
     if (id === target) return;
@@ -183,6 +209,11 @@ export default function KanbanBoard({
       <span className="sr-only" role="status" aria-live="polite">
         {announcement}
       </span>
+      {error && (
+        <p className="auth-error" role="alert">
+          {error}
+        </p>
+      )}
       <div className="kanban-board" ref={board}>
         {columns.map((status) => (
           <section
@@ -281,7 +312,7 @@ export default function KanbanBoard({
                     className={`task-card ${drag?.kind === "task" && drag.id === task.id ? "is-dragging" : ""}`}
                     key={task.id}
                     data-task-id={task.id}
-                    draggable
+                    draggable={canMove(task)}
                     onDragStart={(event) =>
                       beginNative(event, { kind: "task", id: task.id })
                     }
@@ -295,25 +326,27 @@ export default function KanbanBoard({
                     )}
                     <div className="task-card-id">
                       <div className="task-id-with-handle">
-                        <button
-                          className="icon-button drag-handle"
-                          type="button"
-                          aria-label={`Premakni ${task.title}`}
-                          aria-describedby="board-drag-help"
-                          title="Povlecite za premik. S puščicami premikate kartice med stolpci in spreminjate vrstni red."
-                          onPointerDown={(event) =>
-                            beginPointer(event, { kind: "task", id: task.id })
-                          }
-                          onPointerMove={trackPointer}
-                          onPointerUp={endPointer}
-                          onPointerCancel={() => {
-                            setDrag(null);
-                            setHover(null);
-                          }}
-                          onKeyDown={(event) => taskKeyboard(event, task)}
-                        >
-                          <GripVertical size={13} />
-                        </button>
+                        {canMove(task) && (
+                          <button
+                            className="icon-button drag-handle"
+                            type="button"
+                            aria-label={`Premakni ${task.title}`}
+                            aria-describedby="board-drag-help"
+                            title="Povlecite za premik. S puščicami premikate kartice med stolpci in spreminjate vrstni red."
+                            onPointerDown={(event) =>
+                              beginPointer(event, { kind: "task", id: task.id })
+                            }
+                            onPointerMove={trackPointer}
+                            onPointerUp={endPointer}
+                            onPointerCancel={() => {
+                              setDrag(null);
+                              setHover(null);
+                            }}
+                            onKeyDown={(event) => taskKeyboard(event, task)}
+                          >
+                            <GripVertical size={13} />
+                          </button>
+                        )}
                         <span>{task.id}</span>
                       </div>
                       <span className="task-priority">
@@ -355,73 +388,75 @@ export default function KanbanBoard({
                       </button>
                       <Avatar initials={task.assignee} name={task.name} />
                     </footer>
-                    <details className="task-move-menu">
-                      <summary>Premakni kartico</summary>
-                      <div>
-                        <label>
-                          Stolpec
-                          <select
-                            aria-label={`Stolpec naloge ${task.title}`}
-                            value={task.status}
-                            onChange={(event) =>
-                              moveTask(task.id, event.target.value as Status)
+                    {canMove(task) && (
+                      <details className="task-move-menu">
+                        <summary>Premakni kartico</summary>
+                        <div>
+                          <label>
+                            Stolpec
+                            <select
+                              aria-label={`Stolpec naloge ${task.title}`}
+                              value={task.status}
+                              onChange={(event) =>
+                                moveTask(task.id, event.target.value as Status)
+                              }
+                            >
+                              {columns.map((column) => (
+                                <option key={column}>{column}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label={`Premakni ${task.title} navzgor`}
+                            onClick={() => {
+                              const siblings = boardCards.filter(
+                                (card) => card.status === status,
+                              );
+                              const previous =
+                                siblings[
+                                  siblings.findIndex(
+                                    (card) => card.id === task.id,
+                                  ) - 1
+                                ];
+                              if (previous)
+                                moveTask(task.id, status, previous.id);
+                            }}
+                            disabled={
+                              boardCards.filter((card) => card.status === status)[0]
+                                ?.id === task.id
                             }
                           >
-                            {columns.map((column) => (
-                              <option key={column}>{column}</option>
-                            ))}
-                          </select>
-                        </label>
-                        <button
-                          type="button"
-                          className="icon-button"
-                          aria-label={`Premakni ${task.title} navzgor`}
-                          onClick={() => {
-                            const siblings = boardCards.filter(
-                              (card) => card.status === status,
-                            );
-                            const previous =
-                              siblings[
-                                siblings.findIndex(
-                                  (card) => card.id === task.id,
-                                ) - 1
-                              ];
-                            if (previous)
-                              moveTask(task.id, status, previous.id);
-                          }}
-                          disabled={
-                            boardCards.filter((card) => card.status === status)[0]
-                              ?.id === task.id
-                          }
-                        >
-                          <ArrowUp size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-button"
-                          aria-label={`Premakni ${task.title} navzdol`}
-                          onClick={() => {
-                            const siblings = boardCards.filter(
-                              (card) => card.status === status,
-                            );
-                            const next =
-                              siblings[
-                                siblings.findIndex(
-                                  (card) => card.id === task.id,
-                                ) + 1
-                              ];
-                            if (next) moveTask(task.id, status, next.id, true);
-                          }}
-                          disabled={
-                            boardCards
-                              .filter((card) => card.status === status)
-                              .at(-1)?.id === task.id
-                          }
-                        >
-                          <ArrowDown size={15} />
-                        </button>
-                      </div>
-                    </details>
+                            <ArrowUp size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-button"
+                            aria-label={`Premakni ${task.title} navzdol`}
+                            onClick={() => {
+                              const siblings = boardCards.filter(
+                                (card) => card.status === status,
+                              );
+                              const next =
+                                siblings[
+                                  siblings.findIndex(
+                                    (card) => card.id === task.id,
+                                  ) + 1
+                                ];
+                              if (next) moveTask(task.id, status, next.id, true);
+                            }}
+                            disabled={
+                              boardCards
+                                .filter((card) => card.status === status)
+                                .at(-1)?.id === task.id
+                            }
+                          >
+                            <ArrowDown size={15} />
+                          </button>
+                        </div>
+                      </details>
+                    )}
                   </article>
                 ))}
             </div>

@@ -52,15 +52,15 @@ Commit: `feat(frontend): add task status update to data provider`
 
 Commit: `feat(frontend): save kanban moves and limit them to assignee`
 
-- [ ] **T4.1 – Frontend testi (najprej).** `describe("KanbanBoard")` s 4 testi iz `plan.md` §5: stolpci in kartice po statusu; premik svoje naloge (kartica takoj v novem stolpcu, `fetch` z `/api/tasks/<id>/status`, `PATCH`, `{"status":"IN_PROGRESS"}`); napaka 403 (kartica nazaj, `role="alert"` s sporočilom); tuja in nedodeljena kartica brez kontrol za premik. Pravi `DataProvider`, `AuthContext.Provider`, `PreviewContext.Provider`, `vi.stubGlobal("fetch")`, premik z `fireEvent.change` na »Stolpec naloge …«.
+- [x] **T4.1 – Frontend testi (najprej).** `describe("KanbanBoard")` s 4 testi iz `plan.md` §5: stolpci in kartice po statusu; premik svoje naloge (kartica takoj v novem stolpcu, `fetch` z `/api/tasks/<id>/status`, `PATCH`, `{"status":"IN_PROGRESS"}`); napaka 403 (kartica nazaj, `role="alert"` s sporočilom); tuja in nedodeljena kartica brez kontrol za premik. Pravi `DataProvider`, `AuthContext.Provider`, `PreviewContext.Provider`, `vi.stubGlobal("fetch")`, premik z `fireEvent.change` na »Stolpec naloge …«.
   - Datoteke: `frontend/test/KanbanBoard.test.tsx` (nova)
   - SK: SK1, SK4, SK8, SK9
   - Preverjanje: `npx vitest run test/KanbanBoard.test.tsx` v `frontend` – testi za SK1, SK4 in SK8 padejo, SK9 je lahko že zelen.
-- [ ] **T4.2 – Premik le za dodeljene naloge.** `useAuth()`; kartica se sme premikati, če `task.assigneeId !== null && task.assigneeId === user?.id`; sicer `draggable={false}`, brez ročice in brez menija »Premakni kartico« (izbira stolpca, navzgor/navzdol); `moveTask` take kartice ne premakne.
+- [x] **T4.2 – Premik le za dodeljene naloge.** `useAuth()`; kartica se sme premikati, če `task.assigneeId !== null && task.assigneeId === user?.id`; sicer `draggable={false}`, brez ročice in brez menija »Premakni kartico« (izbira stolpca, navzgor/navzdol); `moveTask` take kartice ne premakne.
   - Datoteke: `frontend/src/components/tasks/KanbanBoard.tsx`
   - SK: SK4
   - Preverjanje: test za SK4 iz T4.1 zelen.
-- [ ] **T4.3 – Shranjevanje, povrnitev in sporočilo.** Ob premiku v drug stolpec: zapomni prejšnji status, kartica takoj v novem stolpcu, `updateTaskStatus(task.databaseId, status)`; ob napaki kartica nazaj in `<p role="alert">` z obstoječim razredom (sporočilo iz backenda, privzeto »Statusa naloge ni bilo mogoče shraniti.«); sporočilo izgine ob naslednjem uspešnem premiku. Premik znotraj stolpca ne kliče API-ja.
+- [x] **T4.3 – Shranjevanje, povrnitev in sporočilo.** Ob premiku v drug stolpec: zapomni prejšnji status, kartica takoj v novem stolpcu, `updateTaskStatus(task.databaseId, status)`; ob napaki kartica nazaj in `<p role="alert">` z obstoječim razredom (sporočilo iz backenda, privzeto »Statusa naloge ni bilo mogoče shraniti.«); sporočilo izgine ob naslednjem uspešnem premiku. Premik znotraj stolpca ne kliče API-ja.
   - Datoteke: `frontend/src/components/tasks/KanbanBoard.tsx`
   - SK: SK1, SK8, SK9
   - Preverjanje: `npx vitest run test/KanbanBoard.test.tsx` – vsi 4 zeleni; nato `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test` v `frontend` – vse zeleno.
