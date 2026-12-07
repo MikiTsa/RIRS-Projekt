@@ -50,6 +50,7 @@ docs/                         documentation in Slovenian (01–07, adr/, Wirefra
 
 - `docs/05-uporabniske-zgodbe.md` – user stories with acceptance criteria. Read before any change to functionality; the criteria are the definition of done.
 - `docs/07-pregled-projekta.md` – what is implemented and what is missing. Read before starting work on a story.
+- `docs/07-pregled-projekta.md` describes the state at takeover (commit `45f1ae4`) and is not updated; features finished since then are in `docs/specs/`.
 - `docs/specs/NNN-<name>/` – spec-driven flow (spec.md → plan.md → tasks.md). When working on a feature, read its folder first.
 - `docs/adr/` – architecture decisions. Read before changing architecture, libraries or technologies. ADR-0005 (`pg`) is outdated: the code uses Prisma ORM.
 - `docs/03-podatkovni-model.md` and `backend/prisma/schema.prisma` – before working with data.
