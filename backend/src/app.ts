@@ -4,6 +4,7 @@ import cors from "cors";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import { Priority, ProjectStatus, Role, TaskStatus } from "../generated/prisma/client.js";
+import type { Project, Task, TimeEntry, User } from "../generated/prisma/client.js";
 import { createToken, requireAuth } from "./auth.js";
 import type { AuthRequest } from "./auth.js";
 import { prisma } from "./db.js";
@@ -35,6 +36,9 @@ export function projectScope(user: { id: number; role: Role }) {
   if (user.role === Role.PROJECT_MANAGER) return { OR: [{ managerId: user.id }, { members: { some: { userId: user.id } } }] };
   return { members: { some: { userId: user.id } } };
 }
+function taskScope(user: { id: number; role: Role }) {
+  return user.role === Role.COMPANY_MANAGER ? {} : { project: projectScope(user) };
+}
 
 function publicUser(user: { id: number; name: string; email: string; role: Role }) {
   return {
@@ -47,6 +51,10 @@ function publicUser(user: { id: number; name: string; email: string; role: Role 
     initials: initials(user.name),
     jobTitle: roleLabel[user.role],
   };
+}
+
+function taskItem(task: Task & { project: Project; assignedTo: User | null; timeEntries: TimeEntry[] }) {
+  return { id: `WIT-${String(task.id).padStart(3, "0")}`, databaseId: task.id, projectId: String(task.projectId), title: task.title, description: task.description || "", instructions: task.instructions || "", project: task.project.name, status: taskStatus[task.status], priority: priorityLabel[task.priority], assignee: task.assignedTo ? initials(task.assignedTo.name) : "—", assigneeId: task.assignedToId === null ? null : String(task.assignedToId), name: task.assignedTo?.name || "Nedodeljeno", deadline: formatDate(task.deadline), duration: durationLabel(task.timeEntries.reduce((sum, item) => sum + (item.duration || 0), 0)), comments: 0 };
 }
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
@@ -109,7 +117,7 @@ app.get("/api/bootstrap", requireAuth, async (req: AuthRequest, res) => {
   const auth = req.auth!;
   const [projects, tasks, users, entries, todos] = await Promise.all([
     prisma.project.findMany({ where: projectScope(auth), include: { manager: true, members: { include: { user: true } }, tasks: true }, orderBy: { createdAt: "asc" } }),
-    prisma.task.findMany({ where: auth.role === Role.COMPANY_MANAGER ? {} : { project: projectScope(auth) }, include: { project: true, assignedTo: true, timeEntries: true }, orderBy: { deadline: "asc" } }),
+    prisma.task.findMany({ where: taskScope(auth), include: { project: true, assignedTo: true, timeEntries: true }, orderBy: { deadline: "asc" } }),
     prisma.user.findMany({ where: auth.role === Role.COMPANY_MANAGER ? {} : { memberships: { some: { project: projectScope(auth) } } }, include: { memberships: { include: { project: true } }, assignedTasks: true, timeEntries: true }, orderBy: { name: "asc" } }),
     prisma.timeEntry.findMany({ where: { userId: auth.id }, include: { task: { include: { project: true } } }, orderBy: { startTime: "desc" } }),
     prisma.dailyTodo.findMany({ where: { userId: auth.id }, include: { project: true, task: true }, orderBy: { date: "asc" } }),
@@ -119,7 +127,7 @@ app.get("/api/bootstrap", requireAuth, async (req: AuthRequest, res) => {
       const done = project.tasks.filter((task) => task.status === TaskStatus.DONE).length;
       return { id: String(project.id), name: project.name, description: project.description || "", status: projectStatus[project.status], progress: project.tasks.length ? Math.round(done / project.tasks.length * 100) : 0, members: project.members.map(({ user }) => initials(user.name)), managerId: String(project.managerId), managerName: project.manager.name, start: formatDate(project.startDate), end: formatDate(project.endDate), tasks: project.tasks.length };
     }),
-    tasks: tasks.map((task) => ({ id: `WIT-${String(task.id).padStart(3, "0")}`, databaseId: task.id, projectId: String(task.projectId), title: task.title, description: task.description || "", instructions: task.instructions || "", project: task.project.name, status: taskStatus[task.status], priority: priorityLabel[task.priority], assignee: task.assignedTo ? initials(task.assignedTo.name) : "—", name: task.assignedTo?.name || "Nedodeljeno", deadline: formatDate(task.deadline), duration: durationLabel(task.timeEntries.reduce((sum, item) => sum + (item.duration || 0), 0)), comments: 0 })),
+    tasks: tasks.map((task) => taskItem(task)),
     people: users.map((user) => ({ id: String(user.id), name: user.name, initials: initials(user.name), email: user.email, role: roleLabel[user.role], projects: user.memberships.map(({ project }) => project.name).join(", ") || "Brez projekta", assigned: user.assignedTasks.length, completed: user.assignedTasks.filter((task) => task.status === TaskStatus.DONE).length, hours: durationLabel(user.timeEntries.reduce((sum, item) => sum + (item.duration || 0), 0)), status: "Aktiven" })),
     timeEntries: entries.map((entry) => ({ id: entry.id, date: formatDate(entry.startTime), dateTime: entry.startTime.toISOString(), project: entry.task.project.name, task: entry.task.title, start: entry.startTime.toLocaleTimeString("sl-SI", { hour: "2-digit", minute: "2-digit" }), end: entry.endTime?.toLocaleTimeString("sl-SI", { hour: "2-digit", minute: "2-digit" }) || "—", duration: durationLabel(entry.duration), durationMinutes: entry.duration || 0 })),
     dailyTasks: todos.map((todo) => ({ id: todo.id, title: todo.title, description: todo.description || "", project: todo.project?.name || todo.task?.title || "Neopredeljeno", time: todo.date.toLocaleTimeString("sl-SI", { hour: "2-digit", minute: "2-digit" }), duration: "", priority: "Srednja", done: todo.completed })),

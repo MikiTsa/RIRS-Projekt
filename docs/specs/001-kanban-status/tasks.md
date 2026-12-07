@@ -9,11 +9,11 @@
 
 Commit: `feat(backend): add assignee id to tasks in bootstrap`
 
-- [ ] **T1.1 – Funkcija `taskScope(user)`.** Poleg `projectScope`: `{}` za vodjo podjetja, sicer `{ project: projectScope(user) }`; `/api/bootstrap` jo uporabi pri `prisma.task.findMany`.
+- [x] **T1.1 – Funkcija `taskScope(user)`.** Poleg `projectScope`: `{}` za vodjo podjetja, sicer `{ project: projectScope(user) }`; `/api/bootstrap` jo uporabi pri `prisma.task.findMany`.
   - Datoteke: `backend/src/app.ts`
   - SK: priprava za SK5 (pravilo vidnosti zapisano enkrat)
   - Preverjanje: `npm run typecheck`, `npm test` v `backend` – zeleno, obstoječi testi nespremenjeni.
-- [ ] **T1.2 – Funkcija `taskItem(task)` z `assigneeId`.** Preslikava naloge iz `/api/bootstrap` se nespremenjena premakne v funkcijo in dobi `assigneeId` (`String(task.assignedToId)` ali `null`); `/api/bootstrap` jo uporabi.
+- [x] **T1.2 – Funkcija `taskItem(task)` z `assigneeId`.** Preslikava naloge iz `/api/bootstrap` se nespremenjena premakne v funkcijo in dobi `assigneeId` (`String(task.assignedToId)` ali `null`); `/api/bootstrap` jo uporabi.
   - Datoteke: `backend/src/app.ts`
   - SK: SK4 (podatek za vmesnik), SK9 (oznake statusov ostanejo)
   - Preverjanje: `npm run lint -- --deny-warnings`, `npm run typecheck`, `npm test` v `backend` – zeleno; v diffu se oblika naloge razlikuje le po novem polju.
